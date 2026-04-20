@@ -1,0 +1,180 @@
+import java.util.*;
+
+class Book {
+    int id;
+    String title;
+    String author;
+    double price;
+
+    Book(int id, String title, String author, double price) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.price = price;
+    }
+}
+
+class CartItem {
+    Book book;
+    int quantity;
+
+    CartItem(Book book, int quantity) {
+        this.book = book;
+        this.quantity = quantity;
+    }
+}
+
+public class Main {
+
+    static List<Book> books = new ArrayList<>();
+    static List<CartItem> cart = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        // Sample books
+        books.add(new Book(1, "Java Basics", "James Gosling", 499));
+        books.add(new Book(2, "Data Structures", "Mark Allen", 599));
+        books.add(new Book(3, "DBMS Guide", "Korth", 699));
+
+        while (true) {
+            System.out.println("\n===== ONLINE BOOK STORE =====");
+            System.out.println("1. View Books");
+            System.out.println("2. Add to Cart");
+            System.out.println("3. View Cart");
+            System.out.println("4. Place Order");
+            System.out.println("5. Admin Panel");
+            System.out.println("0. Exit");
+            System.out.print("Choose: ");
+
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1: viewBooks(); break;
+                case 2: addToCart(); break;
+                case 3: viewCart(); break;
+                case 4: placeOrder(); break;
+                case 5: adminPanel(); break;
+                case 0: 
+                    System.out.println("Thank you for using Book Store!");
+                    System.exit(0);
+                default: 
+                    System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    static void viewBooks() {
+        System.out.println("\n--- Available Books ---");
+        for (Book b : books) {
+            System.out.println("ID: " + b.id + " | " + b.title + " | " + b.author + " | Rs. " + b.price);
+        }
+    }
+
+    static void addToCart() {
+        viewBooks();
+
+        System.out.print("Enter Book ID: ");
+        int id = sc.nextInt();
+
+        Book selectedBook = null;
+
+        for (Book b : books) {
+            if (b.id == id) {
+                selectedBook = b;
+                break;
+            }
+        }
+
+        if (selectedBook == null) {
+            System.out.println("Invalid Book ID!");
+            return;
+        }
+
+        System.out.print("Enter quantity: ");
+        int qty = sc.nextInt();
+
+        // Check if already in cart → update quantity
+        for (CartItem item : cart) {
+            if (item.book.id == id) {
+                item.quantity += qty;
+                System.out.println("Quantity updated in cart!");
+                return;
+            }
+        }
+
+        cart.add(new CartItem(selectedBook, qty));
+        System.out.println("Book added to cart!");
+    }
+
+    static void viewCart() {
+        if (cart.isEmpty()) {
+            System.out.println("\nCart is empty!");
+            return;
+        }
+
+        double total = 0;
+        System.out.println("\n--- Your Cart ---");
+
+        for (CartItem item : cart) {
+            double cost = item.book.price * item.quantity;
+            total += cost;
+            System.out.println(item.book.title + " x " + item.quantity + " = Rs. " + cost);
+        }
+
+        System.out.println("-------------------------");
+        System.out.println("Total = Rs. " + total);
+    }
+
+    static void placeOrder() {
+        if (cart.isEmpty()) {
+            System.out.println("Cart is empty!");
+            return;
+        }
+
+        viewCart();
+        System.out.println("Order placed successfully!");
+        cart.clear();
+    }
+
+    static void adminPanel() {
+        System.out.println("\n--- ADMIN PANEL ---");
+        System.out.println("1. Add Book");
+        System.out.println("2. Remove Book");
+        System.out.print("Choose: ");
+
+        int ch = sc.nextInt();
+
+        if (ch == 1) {
+            System.out.print("Enter ID: ");
+            int id = sc.nextInt();
+            sc.nextLine();
+
+            System.out.print("Enter Title: ");
+            String title = sc.nextLine();
+
+            System.out.print("Enter Author: ");
+            String author = sc.nextLine();
+
+            System.out.print("Enter Price: ");
+            double price = sc.nextDouble();
+
+            books.add(new Book(id, title, author, price));
+            System.out.println("Book added successfully!");
+        }
+        else if (ch == 2) {
+            System.out.print("Enter Book ID to remove: ");
+            int id = sc.nextInt();
+
+            boolean removed = books.removeIf(b -> b.id == id);
+
+            if (removed)
+                System.out.println("Book removed successfully!");
+            else
+                System.out.println("Book not found!");
+        }
+        else {
+            System.out.println("Invalid choice!");
+        }
+    }
+}
